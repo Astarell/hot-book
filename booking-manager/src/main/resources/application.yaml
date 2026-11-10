@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: booking-manager
+  datasource:
+    url: jdbc:h2:mem:mydb
+    username: sa
+    password: password
+    driverClassName: org.h2.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: none
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/setup-schema.sql
+      data-locations: classpath:db/data.sql
+      continue-on-error: false
+server:
+  port: 8082
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{traceId:-}] %logger{36} - %msg%n"
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
+  instance:
+    preferIpAddress: true
+app:
+  security:
+    jwt:
+      private-key-location: ${JWT_PRIVATE_KEY:classpath:keys/jwt-private.pem}
+      public-key-location: ${JWT_PUBLIC_KEY:classpath:keys/jwt-public.pem}
+      issuer: booking-manager
+      key-id: booking-manager-1
+      expiration: PT60M
+  hotel-client:
+    base-url: ${HOTEL_SERVICE_URL:http://localhost:8081}
+    connect-timeout: 2s
+    read-timeout: 3s
+    max-attempts: 3
+    initial-backoff: 200ms
+    max-backoff: 2s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

@@ -1,0 +1,72 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: booking-manager-users
+              uri: lb://booking-manager
+              predicates:
+                - Path=/user/**
+            - id: booking-manager-bookings
+              uri: lb://booking-manager
+              predicates:
+                - Path=/api/bookings/**
+            - id: hotel-manager-hotels
+              uri: lb://hotel-manager
+              predicates:
+                - Path=/api/hotels/**
+            - id: hotel-manager-rooms
+              uri: lb://hotel-manager
+              predicates:
+                - Path=/api/rooms/**
+            - id: hotel-manager-openapi
+              uri: lb://hotel-manager
+              predicates:
+                - Path=/v3/api-docs/hotel
+              filters:
+                - SetPath=/v3/api-docs
+                - PreserveHostHeader
+            - id: booking-manager-openapi
+              uri: lb://booking-manager
+              predicates:
+                - Path=/v3/api-docs/booking
+              filters:
+                - SetPath=/v3/api-docs
+                - PreserveHostHeader
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+    urls:
+      - name: hotel-manager
+        url: /v3/api-docs/hotel
+      - name: booking-manager
+        url: /v3/api-docs/booking
+server:
+  port: 8080
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+    serviceUrl:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
+  instance:
+    preferIpAddress: true
+app:
+  security:
+    jwt:
+      public-key-location: ${JWT_PUBLIC_KEY:classpath:keys/jwt-public.pem}
+      issuer: ${JWT_ISSUER:booking-manager}
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{36} - %msg%n"
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
